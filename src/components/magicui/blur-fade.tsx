@@ -2,21 +2,20 @@
 
 import { AnimatePresence, motion, useInView, Variants } from "framer-motion";
 import { useRef } from "react";
-import { MarginType } from "framer-motion"; // If MarginType is available
+
+// Define the BlurFadeProps interface
 interface BlurFadeProps {
   children: React.ReactNode;
   className?: string;
-  variant?: {
-    hidden: { y: number };
-    visible: { y: number };
-  };
+  variant?: Variants;
   duration?: number;
   delay?: number;
   yOffset?: number;
   inView?: boolean;
-  inViewMargin?: string;
+  inViewMargin?: string; // Use string here for margin
   blur?: string;
 }
+
 const BlurFade = ({
   children,
   className,
@@ -25,16 +24,13 @@ const BlurFade = ({
   delay = 0,
   yOffset = 6,
   inView = false,
-  inViewMargin = "-50px", // Margin passed as string
+  inViewMargin = "-50px",
   blur = "6px",
 }: BlurFadeProps) => {
   const ref = useRef(null);
 
-  // If MarginType is available, we cast it
-  const marginValue = inViewMargin as unknown as MarginType; 
-
-  // Ensure that we pass the correct margin type to useInView
-  const inViewResult = useInView(ref, { once: true, margin: marginValue });
+  // Remove the MarginType reference and allow inViewMargin to be a string
+  const inViewResult = useInView(ref, { once: true, margin: inViewMargin });
   const isInView = !inView || inViewResult;
 
   const defaultVariants: Variants = {
