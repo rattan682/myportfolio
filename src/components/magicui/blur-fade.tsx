@@ -1,8 +1,8 @@
 "use client";
 
-import { AnimatePresence, MarginType, motion, useInView, Variants } from "framer-motion";
+import { AnimatePresence, motion, useInView, Variants } from "framer-motion";
 import { useRef } from "react";
-
+import { MarginType } from "framer-motion"; // If MarginType is available
 interface BlurFadeProps {
   children: React.ReactNode;
   className?: string;
@@ -25,17 +25,25 @@ const BlurFade = ({
   delay = 0,
   yOffset = 6,
   inView = false,
-  inViewMargin = "-50px",
+  inViewMargin = "-50px", // Margin passed as string
   blur = "6px",
 }: BlurFadeProps) => {
   const ref = useRef(null);
-  const inViewResult = useInView(ref, { once: true, margin: inViewMargin as MarginType });
+
+  // If MarginType is available, we cast it
+  const marginValue = inViewMargin as unknown as MarginType; 
+
+  // Ensure that we pass the correct margin type to useInView
+  const inViewResult = useInView(ref, { once: true, margin: marginValue });
   const isInView = !inView || inViewResult;
+
   const defaultVariants: Variants = {
     hidden: { y: yOffset, opacity: 0, filter: `blur(${blur})` },
     visible: { y: -yOffset, opacity: 1, filter: `blur(0px)` },
   };
+
   const combinedVariants = variant || defaultVariants;
+
   return (
     <AnimatePresence>
       <motion.div
