@@ -114,6 +114,53 @@ export const DATA = {
   ],
   projects: [
     {
+      title: "Mainland Furniture",
+      href: "https://www.mainlandfurniture.com/", // Replace with your actual link
+      dates: "",
+      active: true,
+      description:"Discover your perfect space with our wide range of stylish ✨and unique furniture. Transforming homes one piece at a time 🛋️.",
+
+      technologies: [
+        "Next.js",
+        "Mongodb",
+        "Tailwind css",
+        "Mui",
+      ],
+      links: [
+        {
+          type: "website",
+          href: "https://www.mainlandfurniture.com/", // Replace with your actual link
+          icon: <Icons.globe className="size-3" />,
+        },
+      ],
+      image: "/Screenshot 2024-12-17 114946.png", // Add image URL if available
+      video: "", // Add video URL if available
+    },
+   
+    {
+      title: "Global tech solutions ",
+      href: "https://www.globaltechmohali.com/", // Replace with your actual link
+      dates: "1 Aug 2024 - 15 Aug 2024",
+      active: true,
+      description:"Global Tech Solutions, founded in 2012, is a leading provider of state-of-the-art printing equipment and services. GTS is associated with RICOH since 2012. Head office in Mohali. We specialize in offering a wide range of printing solutions, including multifunction devices (MFDs), production printers, post-printing products, and comprehensive after-sales services.",
+
+      technologies: [
+        "Next.js",
+        "Mongodb",
+        "Tailwind css",
+        "Mui",
+      ],
+      links: [
+        {
+          type: "website",
+          href: "https://www.globaltechmohali.com/", // Replace with your actual link
+          icon: <Icons.globe className="size-3" />,
+        },
+      ],
+      image: "/Screenshot 2024-10-10 161857.png", // Add image URL if available
+      video: "", // Add video URL if available
+    },
+     {
       title: "E-Commerce Website",
       href: "https://e-commerce-smoky-eta-96.vercel.app/", // Replace with your actual link
       dates: "Jun 2024 - Jul 2024",
@@ -138,29 +185,6 @@ export const DATA = {
         },
       ],
       image: "/WhatsApp Image 2024-10-10 at 16.05.51_19a2853f.jpg", // Add image URL if available
-      video: "", // Add video URL if available
-    },
-    {
-      title: "Global tech solutions ",
-      href: "https://www.globaltechmohali.com/", // Replace with your actual link
-      dates: "1 Aug 2024 - 15 Aug 2024",
-      active: true,
-      description:"Global Tech Solutions, founded in 2012, is a leading provider of state-of-the-art printing equipment and services. GTS is associated with RICOH since 2012. Head office in Mohali. We specialize in offering a wide range of printing solutions, including multifunction devices (MFDs), production printers, post-printing products, and comprehensive after-sales services.",
-
-      technologies: [
-        "Next.js",
-        "Mongodb",
-        "Tailwind css",
-        "Mui",
-      ],
-      links: [
-        {
-          type: "website",
-          href: "https://www.globaltechmohali.com/", // Replace with your actual link
-          icon: <Icons.globe className="size-3" />,
-        },
-      ],
-      image: "/Screenshot 2024-10-10 161857.png", // Add image URL if available
       video: "", // Add video URL if available
     },
   ]
