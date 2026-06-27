@@ -20,6 +20,7 @@ interface Props {
   link?: string;
   image?: string;
   video?: string;
+  imageFit?: "cover" | "contain";
   links?: readonly {
     icon: React.ReactNode;
     type: string;
@@ -37,9 +38,12 @@ export function ProjectCard({
   link,
   image,
   video,
+  imageFit = "cover",
   links,
   className,
 }: Props) {
+  const isLogo = imageFit === "contain";
+
   return (
     <Card
       className={
@@ -57,23 +61,40 @@ export function ProjectCard({
             loop
             muted
             playsInline
-            className="pointer-events-none mx-auto h-40 w-full object-cover object-top" // needed because random black line at bottom of video
+            className="pointer-events-none mx-auto h-44 w-full object-cover object-top"
           />
         )}
         {image && (
-          <Image
-            src={image}
-            alt={title}
-            width={500}
-            height={300}
-            className="h-40 w-full overflow-hidden object-cover object-top"
-          />
+          <div
+            className={cn(
+              "relative h-44 w-full overflow-hidden",
+              isLogo
+                ? "flex items-center justify-center bg-zinc-950 p-6"
+                : "bg-muted"
+            )}
+          >
+            <Image
+              src={image}
+              alt={title}
+              width={500}
+              height={300}
+              className={cn(
+                isLogo
+                  ? "max-h-full max-w-full object-contain"
+                  : "h-full w-full object-cover object-top"
+              )}
+            />
+          </div>
         )}
       </Link>
-      <CardHeader className="px-2">
-        <div className="space-y-1">
-          <CardTitle className="mt-1 text-base">{title}</CardTitle>
-          <time className="font-sans text-xs">{dates}</time>
+      <CardHeader className="px-3 pb-2">
+        <div className="space-y-1.5">
+          <CardTitle className="mt-1 text-base leading-snug">{title}</CardTitle>
+          {dates ? (
+            <time className="font-sans text-xs text-muted-foreground">
+              {dates}
+            </time>
+          ) : null}
           <div className="hidden font-sans text-xs underline print:visible">
             {link?.replace("https://", "").replace("www.", "").replace("/", "")}
           </div>
@@ -82,9 +103,9 @@ export function ProjectCard({
           </Markdown>
         </div>
       </CardHeader>
-      <CardContent className="mt-auto flex flex-col px-2">
+      <CardContent className="mt-auto flex flex-col px-3">
         {tags && tags.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-1">
+          <div className="flex flex-wrap gap-1.5">
             {tags?.map((tag) => (
               <Badge
                 className="px-1 py-0 text-[10px]"
@@ -97,7 +118,7 @@ export function ProjectCard({
           </div>
         )}
       </CardContent>
-      <CardFooter className="px-2 pb-2">
+      <CardFooter className="px-3 pb-3">
         {links && links.length > 0 && (
           <div className="flex flex-row flex-wrap items-start gap-1">
             {links?.map((link, idx) => (

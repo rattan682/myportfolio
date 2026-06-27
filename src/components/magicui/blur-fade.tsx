@@ -30,7 +30,10 @@ const BlurFade = ({
   const ref = useRef(null);
 
   // Remove the MarginType reference and allow inViewMargin to be a string
-  const inViewResult = useInView(ref, { once: true, margin: inViewMargin });
+  const inViewResult = useInView(ref, {
+    once: true,
+    margin: inViewMargin as `${number}px`,
+  });
   const isInView = !inView || inViewResult;
 
   const defaultVariants: Variants = {

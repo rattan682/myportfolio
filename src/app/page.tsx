@@ -13,29 +13,39 @@ const BLUR_FADE_DELAY = 0.04;
 
 export default function Page() {
   return (
-    <main className="flex flex-col min-h-[100dvh] space-y-10">
+    <main className="flex flex-col min-h-[100dvh] space-y-10 sm:space-y-12">
       <section id="hero">
-        <div className="mx-auto w-full max-w-2xl space-y-8">
-          <div className="gap-2 flex justify-between">
-            <div className="flex-col flex flex-1 space-y-1.5">
-              <BlurFadeText
-                delay={BLUR_FADE_DELAY}
-                className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none"
-                yOffset={8}
-                text={`Hi, I'm ${DATA.name.split(" ")[0]} 👋`}
-              />
-              <BlurFadeText
-                className="max-w-[600px] md:text-xl"
-                delay={BLUR_FADE_DELAY}
-                text={DATA.description}
-              />
-            </div>
+        <div className="mx-auto w-full max-w-3xl space-y-8">
+          <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start sm:gap-8">
             <BlurFade delay={BLUR_FADE_DELAY}>
-              <Avatar className="size-28 border">
-                <AvatarImage alt={DATA.name} src={DATA.avatarUrl} />
+              <Avatar className="size-28 sm:size-32 md:size-36 shrink-0 border-2 shadow-lg ring-2 ring-border transition-transform duration-500 hover:scale-105">
+                <AvatarImage
+                  alt={DATA.name}
+                  src={DATA.avatarUrl}
+                  className="object-cover"
+                />
                 <AvatarFallback>{DATA.initials}</AvatarFallback>
               </Avatar>
             </BlurFade>
+            <div className="flex flex-1 flex-col space-y-1.5 text-center sm:text-left">
+              <BlurFade delay={BLUR_FADE_DELAY + 0.1}>
+                <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl xl:text-6xl/none">
+                  {`Hi, I'm ${DATA.name.split(" ")[0]} `}
+                  <span
+                    className="inline-block origin-[70%_70%] animate-wave"
+                    role="img"
+                    aria-label="waving hand"
+                  >
+                    👋
+                  </span>
+                </h1>
+              </BlurFade>
+              <BlurFadeText
+                className="max-w-[600px] text-sm sm:text-base md:text-xl text-muted-foreground"
+                delay={BLUR_FADE_DELAY + 0.2}
+                text={DATA.description}
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -93,10 +103,12 @@ export default function Page() {
           <BlurFade delay={BLUR_FADE_DELAY * 9}>
             <h2 className="text-xl font-bold">Skills</h2>
           </BlurFade>
-          <div className="flex flex-wrap gap-1">
+          <div className="flex flex-wrap gap-2">
             {DATA.skills.map((skill, id) => (
-              <BlurFade key={skill} delay={BLUR_FADE_DELAY * 10 + id * 0.05}>
-                <Badge key={skill}>{skill}</Badge>
+              <BlurFade key={skill} delay={BLUR_FADE_DELAY * 10 + id * 0.04}>
+                <Badge className="transition-all duration-300 hover:scale-110 hover:-translate-y-0.5 hover:shadow-md cursor-default">
+                  {skill}
+                </Badge>
               </BlurFade>
             ))}
           </div>
@@ -121,7 +133,7 @@ export default function Page() {
               </div>
             </div>
           </BlurFade>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 max-w-[800px] mx-auto">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 max-w-[900px] mx-auto">
             {DATA.projects.map((project, id) => (
               <BlurFade
                 key={project.title}
@@ -135,6 +147,7 @@ export default function Page() {
                   dates={project.dates}
                   tags={project.technologies}
                   image={project.image}
+                  imageFit={project.imageFit}
                   video={project.video}
                   links={project.links}
                 />

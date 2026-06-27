@@ -67,11 +67,28 @@
   }
 
   @layer base {
+    html {
+      scroll-behavior: smooth;
+    }
+
     * {
       @apply border-border;
     }
     body {
       @apply bg-background text-foreground;
+    }
+
+    @media (pointer: fine) {
+      body.custom-cursor-active,
+      body.custom-cursor-active a,
+      body.custom-cursor-active button,
+      body.custom-cursor-active [role="button"],
+      body.custom-cursor-active input,
+      body.custom-cursor-active textarea,
+      body.custom-cursor-active select,
+      body.custom-cursor-active label {
+        cursor: none !important;
+      }
     }
   }
 

@@ -13,19 +13,18 @@ export const DATA = {
   skills: [
     "React",
     "Next.js",
-    // "Typescript",
     "Node.js",
     "Python",
     "Tailwind Css",
     "Mongo DB",
     "Express js",
-    "Bootstrap"
-    // "Go",
-    // "Postgres",
-    // "Docker",
-    // "Kubernetes",
-    // "Java",
-    // "C++",
+    "Bootstrap",
+    "AWS",
+    "Docker",
+    "Prometheus",
+    "Grafana",
+    "DevOps",
+    "PostgreSQL",
   ],
   navbar: [
     { href: "/", icon: HomeIcon, label: "Home" },
@@ -62,16 +61,28 @@ export const DATA = {
 
   work: [
     {
-      company: "Prismaple",
+      company: "Psquare",
       href: "#",
       badges: [],
+      location: "Mohali, Punjab",
+      title: "Web Developer",
+      logoUrl: "/psquare-logo.png",
+      start: "Jan 2025",
+      end: "Present",
+      description:
+        "Building responsive web applications and software solutions using modern technologies.",
+    },
+    {
+      company: "Prismaple",
+      href: "https://prismaple-official.vercel.app/",
+      badges: [],
       location: "8A Mohali, Punjab",
-      title: "Web developer",
+      title: "Web Developer",
       logoUrl: "/1718211713366.jpg",
       start: "2024",
-      end: "Persuing",
+      end: "Jan 2025",
       description:
-        "Building web applications using wide range of technologies",
+        "Built web applications using a wide range of technologies including Next.js, MongoDB, and Tailwind CSS.",
     },
     {
       company: "Omninos solutions",
@@ -114,6 +125,49 @@ export const DATA = {
   ],
   projects: [
     {
+      title: "Massaed",
+      href: "#",
+      dates: "",
+      active: true,
+      description:
+        "ERP platform for after-sales management — streamlining technician scheduling, client records, and membership plans in one unified dashboard.",
+      technologies: [
+        "Next.js",
+        "React",
+        "Node.js",
+        "PostgreSQL",
+        "Tailwind CSS",
+      ],
+      links: [],
+      image: "/massaed-logo.png",
+      imageFit: "contain",
+      video: "",
+    },
+    {
+      title: "Bindass Learning",
+      href: "https://bindasslearning.in/download",
+      dates: "",
+      active: true,
+      description:
+        "Government exam preparation app for SSC, Banking, Railway, UPSC, and more — practice daily with curated content and crack competitive exams.",
+      technologies: [
+        "React Native",
+        "Node.js",
+        "MongoDB",
+        "Firebase",
+      ],
+      links: [
+        {
+          type: "Download",
+          href: "https://bindasslearning.in/download",
+          icon: <Icons.globe className="size-3" />,
+        },
+      ],
+      image: "/bindass-learning-logo.png",
+      imageFit: "contain",
+      video: "",
+    },
+    {
       title: "Mainland Furniture",
       href: "https://www.mainlandfurniture.com/", // Replace with your actual link
       dates: "",
@@ -133,59 +187,34 @@ export const DATA = {
           icon: <Icons.globe className="size-3" />,
         },
       ],
-      image: "/Screenshot 2024-12-17 114946.png", // Add image URL if available
-      video: "", // Add video URL if available
+      image: "/Screenshot 2024-12-17 114946.png",
+      imageFit: "cover",
+      video: "",
     },
    
     {
-      title: "Global tech solutions ",
-      href: "https://www.globaltechmohali.com/", // Replace with your actual link
-      dates: "1 Aug 2024 - 15 Aug 2024",
-      active: true,
-      description:"Global Tech Solutions, founded in 2012, is a leading provider of state-of-the-art printing equipment and services. GTS is associated with RICOH since 2012. Head office in Mohali. We specialize in offering a wide range of printing solutions, including multifunction devices (MFDs), production printers, post-printing products, and comprehensive after-sales services.",
-
-      technologies: [
-        "Next.js",
-        "Mongodb",
-        "Tailwind css",
-        "Mui",
-      ],
-      links: [
-        {
-          type: "website",
-          href: "https://www.globaltechmohali.com/", // Replace with your actual link
-          icon: <Icons.globe className="size-3" />,
-        },
-      ],
-      image: "/Screenshot 2024-10-10 161857.png", // Add image URL if available
-      video: "", // Add video URL if available
-    },
-     {
-      title: "E-Commerce Website",
-      href: "https://e-commerce-smoky-eta-96.vercel.app/", // Replace with your actual link
-      dates: "Jun 2024 - Jul 2024",
+      title: "Prismaple",
+      href: "https://prismaple-official.vercel.app/",
+      dates: "2024 - 2025",
       active: true,
       description:
-        "A full-fledged e-commerce platform built using the MERN stack, featuring product listings, payment integration via Stripe, sorting and filtering options, and an admin panel for managing products and orders.",
+        "IT services company website offering website development, software solutions, mobile app development, and UI/UX design — built to help businesses thrive in the digital era.",
       technologies: [
         "Next.js",
         "React",
-        "Node.js",
-        "Express",
-        "MongoDB",
         "Tailwind CSS",
-        "Stripe",
-        "Git",
+        "TypeScript",
       ],
       links: [
         {
           type: "Website",
-          href: "https://e-commerce-smoky-eta-96.vercel.app/", // Replace with your actual link
+          href: "https://prismaple-official.vercel.app/",
           icon: <Icons.globe className="size-3" />,
         },
       ],
-      image: "/WhatsApp Image 2024-10-10 at 16.05.51_19a2853f.jpg", // Add image URL if available
-      video: "", // Add video URL if available
+      image: "/1718211713366.jpg",
+      imageFit: "contain",
+      video: "",
     },
   ]
   
