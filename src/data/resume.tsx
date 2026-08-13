@@ -125,6 +125,54 @@ export const DATA = {
   ],
   projects: [
     {
+      title: "HighPoint Furniture",
+      href: "https://highpointfurniture.ca",
+      dates: "",
+      active: true,
+      description:
+        "Modern furniture and mattresses e-commerce site for a Mississauga showroom — curated collections with a clean, minimalist shopping experience.",
+      technologies: [
+        "Next.js",
+        "React",
+        "Tailwind CSS",
+        "TypeScript",
+      ],
+      links: [
+        {
+          type: "Website",
+          href: "https://highpointfurniture.ca",
+          icon: <Icons.globe className="size-3" />,
+        },
+      ],
+      image: "/highpointfurniture-banner.jpg",
+      imageFit: "cover",
+      video: "",
+    },
+    {
+      title: "All Bros Clipping",
+      href: "https://allbrosclipping.com",
+      dates: "",
+      active: true,
+      description:
+        "Short-form video clipping agency site — turning unused footage into hundreds of clips that scale creators across every major platform.",
+      technologies: [
+        "Next.js",
+        "React",
+        "Tailwind CSS",
+        "TypeScript",
+      ],
+      links: [
+        {
+          type: "Website",
+          href: "https://allbrosclipping.com",
+          icon: <Icons.globe className="size-3" />,
+        },
+      ],
+      image: "/allbrosclipping-banner.png",
+      imageFit: "cover",
+      video: "",
+    },
+    {
       title: "Massaed",
       href: "#",
       dates: "",
