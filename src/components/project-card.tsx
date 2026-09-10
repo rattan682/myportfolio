@@ -45,11 +45,7 @@ export function ProjectCard({
   const isLogo = imageFit === "contain";
 
   return (
-    <Card
-      className={
-        "flex flex-col overflow-hidden border hover:shadow-lg transition-all duration-300 ease-out h-full"
-      }
-    >
+    <Card className="hud-card flex h-full flex-col overflow-hidden">
       <Link
         href={href || "#"}
         className={cn("block cursor-pointer", className)}
@@ -68,9 +64,7 @@ export function ProjectCard({
           <div
             className={cn(
               "relative h-44 w-full overflow-hidden",
-              isLogo
-                ? "flex items-center justify-center bg-zinc-950 p-6"
-                : "bg-muted"
+              isLogo ? "flex items-center justify-center bg-muted/80 p-6" : "bg-muted"
             )}
           >
             <Image
@@ -89,16 +83,18 @@ export function ProjectCard({
       </Link>
       <CardHeader className="px-3 pb-2">
         <div className="space-y-1.5">
-          <CardTitle className="mt-1 text-base leading-snug">{title}</CardTitle>
+          <CardTitle className="mt-1 font-display text-sm font-medium leading-snug tracking-wide">
+            {title}
+          </CardTitle>
           {dates ? (
-            <time className="font-sans text-xs text-muted-foreground">
+            <time className="font-sans text-sm text-muted-foreground">
               {dates}
             </time>
           ) : null}
           <div className="hidden font-sans text-xs underline print:visible">
             {link?.replace("https://", "").replace("www.", "").replace("/", "")}
           </div>
-          <Markdown className="prose max-w-full text-pretty font-sans text-xs text-muted-foreground dark:prose-invert">
+          <Markdown className="prose max-w-full text-pretty font-sans text-sm text-muted-foreground dark:prose-invert">
             {description}
           </Markdown>
         </div>
@@ -107,11 +103,11 @@ export function ProjectCard({
         {tags && tags.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {tags?.map((tag) => (
-              <Badge
-                className="px-1 py-0 text-[10px]"
-                variant="secondary"
-                key={tag}
-              >
+                <Badge
+                  className="hud-chip px-2 py-0.5 text-[9px]"
+                  variant="secondary"
+                  key={tag}
+                >
                 {tag}
               </Badge>
             ))}
@@ -123,7 +119,7 @@ export function ProjectCard({
           <div className="flex flex-row flex-wrap items-start gap-1">
             {links?.map((link, idx) => (
               <Link href={link?.href} key={idx} target="_blank">
-                <Badge key={idx} className="flex gap-2 px-2 py-1 text-[10px]">
+                <Badge key={idx} className="hud-chip flex gap-2 px-2 py-1 text-[9px]">
                   {link.icon}
                   {link.type}
                 </Badge>

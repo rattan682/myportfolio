@@ -20,7 +20,8 @@ const config = {
     },
     extend: {
       fontFamily: {
-        sans: ["var(--font-sans)", ...fontFamily.sans],
+        sans: ["var(--font-geist-sans)", ...fontFamily.sans],
+        mono: ["var(--font-geist-mono)", ...fontFamily.mono],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -58,39 +59,29 @@ const config = {
         },
       },
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        lg: "28px",
+        md: "22px",
+        sm: "16px",
+      },
+      boxShadow: {
+        glass:
+          "0 24px 80px rgba(0, 0, 0, 0.45), 0 0 40px rgba(120, 170, 255, 0.06)",
+        "glass-hover":
+          "0 30px 90px rgba(0, 0, 0, 0.5), 0 0 56px rgba(140, 190, 255, 0.12)",
       },
       keyframes: {
-        "accordion-down": {
-          from: { height: "0" },
-          to: { height: "var(--radix-accordion-content-height)" },
+        "room-drift": {
+          "0%, 100%": { transform: "translate3d(0,0,0) scale(1)" },
+          "50%": { transform: "translate3d(-1.5%, -1%, 0) scale(1.04)" },
         },
-        "accordion-up": {
-          from: { height: "var(--radix-accordion-content-height)" },
-          to: { height: "0" },
-        },
-        "grid-pulse": {
-          "0%, 100%": { opacity: "0.35" },
-          "50%": { opacity: "0.5" },
-        },
-        wave: {
-          "0%": { transform: "rotate(0deg)" },
-          "10%": { transform: "rotate(14deg)" },
-          "20%": { transform: "rotate(-8deg)" },
-          "30%": { transform: "rotate(14deg)" },
-          "40%": { transform: "rotate(-4deg)" },
-          "50%": { transform: "rotate(10deg)" },
-          "60%": { transform: "rotate(0deg)" },
-          "100%": { transform: "rotate(0deg)" },
+        float: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-8px)" },
         },
       },
       animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
-        "grid-pulse": "grid-pulse 8s ease-in-out infinite",
-        wave: "wave 2.5s ease-in-out infinite",
+        "room-drift": "room-drift 28s ease-in-out infinite",
+        float: "float 7s ease-in-out infinite",
       },
     },
   },

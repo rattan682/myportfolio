@@ -28,13 +28,11 @@ export function CustomCursor() {
     };
 
     const animate = () => {
-      current.x += (target.x - current.x) * 0.2;
-      current.y += (target.y - current.y) * 0.2;
-
+      current.x += (target.x - current.x) * 0.22;
+      current.y += (target.y - current.y) * 0.22;
       if (cursorRef.current) {
         cursorRef.current.style.transform = `translate3d(${current.x}px, ${current.y}px, 0)`;
       }
-
       frameId = requestAnimationFrame(animate);
     };
 
@@ -71,35 +69,19 @@ export function CustomCursor() {
 
   if (!enabled) return null;
 
-  const arm = isPointer ? 18 : 12;
-
   return (
     <div
       ref={cursorRef}
       className={cn(
-        "pointer-events-none fixed left-0 top-0 z-[9999] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-200",
-        isVisible ? "opacity-100" : "opacity-0",
-        isClicking && "scale-90"
+        "pointer-events-none fixed left-0 top-0 z-[9999] -translate-x-1/2 -translate-y-1/2",
+        isVisible ? "opacity-100" : "opacity-0"
       )}
     >
       <div
         className={cn(
-          "absolute left-1/2 top-1/2 h-px -translate-x-1/2 -translate-y-1/2 bg-foreground transition-all duration-300 ease-out",
-          isPointer ? "w-9 opacity-80" : "w-6 opacity-50"
-        )}
-        style={{ width: arm * 2 }}
-      />
-      <div
-        className={cn(
-          "absolute left-1/2 top-1/2 w-px -translate-x-1/2 -translate-y-1/2 bg-foreground transition-all duration-300 ease-out",
-          isPointer ? "h-9 opacity-80" : "h-6 opacity-50"
-        )}
-        style={{ height: arm * 2 }}
-      />
-      <div
-        className={cn(
-          "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-foreground bg-background transition-all duration-300 ease-out",
-          isPointer ? "h-4 w-4 bg-foreground" : "h-2.5 w-2.5"
+          "hud-cursor",
+          isPointer && "hud-cursor-pointer",
+          isClicking && "hud-cursor-click"
         )}
       />
     </div>
