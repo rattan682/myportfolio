@@ -22,7 +22,7 @@ export function HudPanel({
       <span className="hud-corner hud-corner-tr" aria-hidden />
       <span className="hud-corner hud-corner-bl" aria-hidden />
       <span className="hud-corner hud-corner-br" aria-hidden />
-      {title ? <p className="hud-kicker">// {title}</p> : null}
+      {title ? <p className="hud-kicker">{`// ${title}`}</p> : null}
       <div className={cn("hud-body", bodyClassName)}>{children}</div>
     </div>
   );
