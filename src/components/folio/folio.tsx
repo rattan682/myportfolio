@@ -2,16 +2,21 @@
 
 import {
   FolioCursor,
-  HeroSignal,
   LoadCurtain,
   Magnetic,
+  PageEnter,
+  ScrollProgress,
+  useHydrated,
+  useSectionSpy,
 } from "@/components/folio/folio-interactions";
+import { FolioMenu, MenuToggle } from "@/components/folio/folio-menu";
 import { DATA } from "@/data/resume";
 import { RESUME_FILE } from "@/data/spatial-media";
 import { cn } from "@/lib/utils";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
+import Image from "next/image";
+import { useEffect, useState, type ReactNode } from "react";
 import "./folio.css";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -25,14 +30,15 @@ export type FolioPost = {
 };
 
 const NAV = [
-  { href: "#about", label: "About" },
-  { href: "#stack", label: "Stack" },
-  { href: "#work", label: "Work" },
-  { href: "#experience", label: "Experience" },
-  { href: "#expertise", label: "Expertise" },
-  { href: "#notes", label: "Notes" },
-  { href: "#contact", label: "Contact" },
-];
+  { href: "#about", label: "About", id: "about" },
+  { href: "#work", label: "Work", id: "work" },
+  { href: "#expertise", label: "Expertise", id: "expertise" },
+  { href: "#experience", label: "Experience", id: "experience" },
+  { href: "#notes", label: "Notes", id: "notes" },
+  { href: "#contact", label: "Contact", id: "contact" },
+] as const;
+
+const SECTION_IDS = NAV.map((item) => item.id);
 
 function pad(n: number) {
   return String(n).padStart(2, "0");
@@ -45,6 +51,8 @@ export function Folio({
   posts: FolioPost[];
   startAt?: string;
 }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   useEffect(() => {
     if (!startAt) return;
     document.getElementById(startAt)?.scrollIntoView();
@@ -53,15 +61,19 @@ export function Folio({
   return (
     <LoadCurtain>
       <FolioCursor />
+      <ScrollProgress />
+      <FolioMenu
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        items={[...NAV]}
+      />
       <div className="folio">
-        <Bar />
+        <Bar menuOpen={menuOpen} onToggle={() => setMenuOpen((v) => !v)} />
         <Hero />
-        <Marquee />
         <About />
-        <TechStack />
         <Work />
-        <Experience />
         <Expertise />
+        <Experience />
         <Notes posts={posts} />
         <Contact />
       </div>
@@ -79,126 +91,79 @@ export function FolioArticle({
   html: string;
 }) {
   return (
-    <div className="folio">
-      <Bar compact />
-      <article className="folio-article">
-        <a className="folio-back" href="/#notes">
-          Notes
-        </a>
-        <p className="folio-kicker">{date}</p>
-        <h1>{title}</h1>
-        <div className="folio-prose" dangerouslySetInnerHTML={{ __html: html }} />
-      </article>
-    </div>
+    <LoadCurtain>
+      <FolioCursor />
+      <ScrollProgress />
+      <motion.div
+        className="folio"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.35 }}
+      >
+        <Bar compact menuOpen={false} onToggle={() => undefined} />
+        <PageEnter>
+          <article className="folio-article">
+            <a className="folio-back" href="/#notes">
+              Notes
+            </a>
+            <p className="folio-kicker">{date}</p>
+            <h1>{title}</h1>
+            <div
+              className="folio-prose"
+              dangerouslySetInnerHTML={{ __html: html }}
+            />
+          </article>
+        </PageEnter>
+      </motion.div>
+    </LoadCurtain>
   );
 }
 
-function Bar({ compact }: { compact?: boolean }) {
+function Bar({
+  compact,
+  menuOpen,
+  onToggle,
+}: {
+  compact?: boolean;
+  menuOpen: boolean;
+  onToggle: () => void;
+}) {
+  const active = useSectionSpy(compact ? [] : [...SECTION_IDS]);
+
   return (
     <header className="folio-bar">
       <a className="folio-mark" href="/">
         {DATA.name}
       </a>
       {!compact ? (
-        <nav className="folio-nav" aria-label="Sections">
-          {NAV.map((item) => (
-            <a key={item.href} href={item.href}>
-              {item.label}
-            </a>
-          ))}
-        </nav>
-      ) : (
-        <nav className="folio-nav" aria-label="Sections">
-          <a href="/">Home</a>
-        </nav>
-      )}
-      <Magnetic>
-        <a
-          className="folio-ext folio-cta-chip"
-          href={`mailto:${DATA.contact.email}`}
-        >
-          Contact
-        </a>
-      </Magnetic>
+        <p className="folio-bar-index" aria-live="polite">
+          {active
+            ? pad(Math.max(0, NAV.findIndex((item) => item.id === active)) + 1)
+            : "00"}
+        </p>
+      ) : null}
+      <motion.div className="folio-bar-end">
+        {!compact ? (
+          <MenuToggle open={menuOpen} onToggle={onToggle} />
+        ) : (
+          <a className="folio-link-quiet" href="/">
+            Home
+          </a>
+        )}
+        <Magnetic>
+          <a
+            className="folio-link-quiet folio-link-mail"
+            href={`mailto:${DATA.contact.email}`}
+          >
+            {compact ? "Contact" : "Email"}
+          </a>
+        </Magnetic>
+      </motion.div>
     </header>
   );
 }
 
-function Hero() {
-  const reduce = useReducedMotion();
-  const rise = (delay: number) =>
-    reduce
-      ? {}
-      : {
-          initial: { opacity: 0, y: 36 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.85, ease, delay },
-        };
-
-  const stackPreview = DATA.skills.slice(0, 6);
-
-  return (
-    <section className="folio-hero" id="top">
-      <motion.p className="folio-spine" {...rise(0.05)}>
-        {DATA.name} · {DATA.role} · {DATA.location}
-      </motion.p>
-      <div className="folio-hero-shell">
-        <div className="folio-hero-copy">
-          <motion.h1 className="folio-display" {...rise(0.1)}>
-            <span className="folio-display-line">{DATA.headline}</span>
-            <span className="folio-display-accent">{DATA.headlineAccent}</span>
-          </motion.h1>
-          <motion.p className="folio-lead" {...rise(0.22)}>
-            {DATA.tagline}
-          </motion.p>
-          <motion.ul className="folio-hero-stack" {...rise(0.32)}>
-            {stackPreview.map((skill) => (
-              <li key={skill}>{skill}</li>
-            ))}
-          </motion.ul>
-          <motion.div className="folio-hero-actions" {...rise(0.42)}>
-            <Magnetic>
-              <a className="folio-btn folio-btn-primary" href="#work">
-                View selected work
-              </a>
-            </Magnetic>
-            <Magnetic strength={0.28}>
-              <a
-                className="folio-btn folio-btn-ghost"
-                href={DATA.contact.social.GitHub.url}
-                target="_blank"
-                rel="noreferrer"
-              >
-                GitHub
-                <ArrowUpRight className="folio-btn-icon" aria-hidden />
-              </a>
-            </Magnetic>
-          </motion.div>
-        </div>
-        <motion.div
-          className="folio-hero-visual"
-          initial={reduce ? false : { opacity: 0, scale: 1.04 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.1, ease, delay: 0.12 }}
-        >
-          <HeroSignal />
-          <div className="folio-portrait">
-            <img src={DATA.avatarUrl} alt={`Portrait of ${DATA.name}`} />
-          </div>
-        </motion.div>
-      </div>
-      <motion.a
-        className="folio-scroll"
-        href="#about"
-        {...rise(0.55)}
-      >
-        Scroll
-      </motion.a>
-    </section>
-  );
-}
-
-function Reveal({
+function LineReveal({
   children,
   className,
   delay = 0,
@@ -208,66 +173,167 @@ function Reveal({
   delay?: number;
 }) {
   const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
+  const hydrated = useHydrated();
+  if (reduce || !hydrated) {
+    return <span className={cn(className)}>{children}</span>;
+  }
+  return (
+    <span className={cn("folio-mask-line", className)}>
+      <motion.span
+        className="folio-mask-inner"
+        initial={{ y: "108%" }}
+        animate={{ y: 0 }}
+        transition={{ duration: 0.95, ease, delay }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
+
+function Hero() {
+  const reduce = useReducedMotion();
+  const hydrated = useHydrated();
+
+  return (
+    <section className="folio-hero folio-panel" id="top">
+      <div className="folio-hero-grid">
+        <div className="folio-hero-type">
+          <LineReveal className="folio-hero-eyebrow" delay={0.08}>
+            Creative developer · {DATA.role}
+          </LineReveal>
+          <h1 className="folio-hero-title" aria-label={DATA.name}>
+            <LineReveal className="folio-hero-name" delay={0.16}>
+              {DATA.name}
+            </LineReveal>
+          </h1>
+          <LineReveal className="folio-hero-headline" delay={0.28}>
+            {DATA.headline} {DATA.headlineAccent}
+          </LineReveal>
+          <motion.p
+            className="folio-hero-lead"
+            initial={reduce ? false : { opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, ease, delay: 0.42 }}
+          >
+            {DATA.tagline}
+          </motion.p>
+          <motion.ul
+            className="folio-hero-tags"
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.7, delay: 0.5 }}
+          >
+            {DATA.skills.slice(0, 5).map((skill) => (
+              <li key={skill}>{skill}</li>
+            ))}
+          </motion.ul>
+          <motion.div
+            className="folio-hero-cta"
+            initial={reduce ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, ease, delay: 0.58 }}
+          >
+            <Magnetic>
+              <a className="folio-btn" href="#work">
+                Selected work
+              </a>
+            </Magnetic>
+            <Magnetic strength={0.25}>
+              <a className="folio-btn folio-btn-ghost" href="#contact">
+                Start a project
+              </a>
+            </Magnetic>
+          </motion.div>
+        </div>
+        <motion.div
+          className="folio-hero-visual"
+          initial={reduce || !hydrated ? false : { clipPath: "inset(100% 0 0 0)" }}
+          animate={{ clipPath: "inset(0% 0 0 0)" }}
+          transition={{ duration: 1.1, ease, delay: 0.2 }}
+        >
+          <Image
+            src={DATA.avatarUrl}
+            alt={`Portrait of ${DATA.name}`}
+            width={640}
+            height={800}
+            priority
+            className="folio-hero-portrait"
+            sizes="(max-width: 900px) 0px, 36vw"
+          />
+        </motion.div>
+      </div>
+      <a className="folio-scroll-ghost" href="#about">
+        <span>Scroll</span>
+        <i />
+      </a>
+    </section>
+  );
+}
+
+function Reveal({
+  children,
+  className,
+  delay = 0,
+  y = 56,
+  fade = true,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+  y?: number;
+  /** When false, content stays visible while only translate animates in view. */
+  fade?: boolean;
+}) {
+  const reduce = useReducedMotion();
+  const hydrated = useHydrated();
+  if (reduce || !hydrated) return <div className={className}>{children}</div>;
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 48 }}
+      initial={{ opacity: fade ? 0 : 1, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-12% 0px" }}
-      transition={{ duration: 0.75, ease, delay }}
+      viewport={{ once: true, amount: 0.12, margin: "0px 0px -5% 0px" }}
+      transition={{ duration: 0.85, ease, delay }}
     >
       {children}
     </motion.div>
   );
 }
 
-function SectionLabel({
-  title,
+function SectionHead({
   index,
+  title,
+  note,
 }: {
+  index: string;
   title: string;
-  index?: string;
+  note?: string;
 }) {
   return (
-    <p className="folio-section-label">
-      <span>{title}</span>
-      {index ? <span>{index}</span> : null}
-    </p>
-  );
-}
-
-function Marquee() {
-  const line = [...DATA.skills, ...DATA.skills];
-  return (
-    <div className="folio-marquee" aria-hidden>
-      <div className="folio-marquee-track">
-        {line.map((skill, i) => (
-          <span key={`${skill}-${i}`}>
-            {skill}
-            <i />
-          </span>
-        ))}
-      </div>
-    </div>
+    <header className="folio-section-head">
+      <p className="folio-section-index">{index}</p>
+      <h2 className="folio-section-title">{title}</h2>
+      {note ? <p className="folio-section-note">{note}</p> : null}
+    </header>
   );
 }
 
 function About() {
   return (
-    <section className="folio-about" id="about">
-      <SectionLabel title="About" index="01" />
+    <section className="folio-about folio-panel" id="about">
+      <SectionHead index="01" title="About" note={DATA.location} />
       <Reveal>
-        <div className="folio-about-grid">
-          <h2 className="folio-about-title">
-            Engineering mindset, product restraint.
-          </h2>
-          <div className="folio-about-body">
-            <p className="folio-about-lead">{DATA.about.lead}</p>
+        <div className="folio-about-layout">
+          <p className="folio-about-display">{DATA.about.lead}</p>
+          <div className="folio-about-copy">
             <p>{DATA.about.body}</p>
-            <ul className="folio-about-list">
-              {DATA.about.approach.map((item) => (
-                <li key={item}>{item}</li>
+            <ul>
+              {DATA.about.approach.map((line, i) => (
+                <li key={line}>
+                  <span>{pad(i + 1)}</span>
+                  {line}
+                </li>
               ))}
             </ul>
           </div>
@@ -277,51 +343,51 @@ function About() {
   );
 }
 
-function TechStack() {
-  return (
-    <section className="folio-stack-section" id="stack">
-      <SectionLabel title="Tech stack" index="02" />
-      <div className="folio-stack-grid">
-        {DATA.skillGroups.map((group, i) => (
-          <Reveal key={group.label} delay={i * 0.05} className="folio-stack-cell">
-            <p className="folio-stack-label">{group.label}</p>
-            <ul>
-              {group.items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </Reveal>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function Work() {
   return (
-    <section className="folio-work" id="work">
-      <SectionLabel title="Selected projects" index={pad(DATA.projects.length)} />
-      {DATA.projects.map((project, i) => {
-        const live = Boolean(project.href && project.href !== "#");
-        const body = (
-          <>
-            <div
+    <section className="folio-work folio-panel" id="work">
+      <SectionHead
+        index="02"
+        title="Selected projects"
+        note={`${DATA.projects.length} shipped products · editorial case studies`}
+      />
+      <ul className="folio-projects">
+        {DATA.projects.map((project, i) => {
+          const live = Boolean(project.href && project.href !== "#");
+          const body = (
+            <article
               className={cn(
-                "folio-shot",
-                project.imageFit === "contain" && "is-contain",
-                "imageFrame" in project &&
-                  project.imageFrame === "mark" &&
-                  "is-mark"
+                "folio-project-card",
+                i % 2 === 1 && "is-alt",
+                !live && "is-static"
               )}
             >
-              <img src={encodeURI(project.image)} alt="" />
-            </div>
-            <div className="folio-case-copy">
-              <span className="folio-num">{pad(i + 1)}</span>
-              <div>
+              <motion.div
+                className="folio-project-visual"
+                whileHover={live ? { scale: 1.015 } : undefined}
+                transition={{ duration: 0.55, ease }}
+              >
+                <Image
+                  src={project.image}
+                  alt={`${project.title} preview`}
+                  width={1400}
+                  height={880}
+                  className={cn(
+                    "folio-project-img",
+                    project.imageFit === "contain" && "is-contain",
+                    "imageFrame" in project &&
+                      project.imageFrame === "mark" &&
+                      "is-mark"
+                  )}
+                  sizes="(max-width: 900px) 100vw, 50vw"
+                  priority={i < 2}
+                />
+              </motion.div>
+              <div className="folio-project-copy">
+                <p className="folio-project-num">{pad(i + 1)}</p>
                 <h3>{project.title}</h3>
-                <p className="folio-blurb">{project.description}</p>
-                <dl className="folio-case-facts">
+                <p className="folio-project-desc">{project.description}</p>
+                <dl className="folio-project-meta">
                   <div>
                     <dt>Problem</dt>
                     <dd>{project.problem}</dd>
@@ -338,43 +404,76 @@ function Work() {
                     <dt>Impact</dt>
                     <dd>{project.impact}</dd>
                   </div>
+                  <div>
+                    <dt>Stack</dt>
+                    <dd>{project.technologies.join(" · ")}</dd>
+                  </div>
                 </dl>
-                <p className="folio-stack">{project.technologies.join("  ·  ")}</p>
                 {live ? (
-                  <span className="folio-visit">
-                    Visit live
-                    <ArrowUpRight className="folio-visit-icon" aria-hidden />
+                  <span className="folio-project-cta">
+                    View live project
+                    <ArrowUpRight className="folio-btn-icon" aria-hidden />
                   </span>
-                ) : null}
+                ) : (
+                  <span className="folio-project-cta is-muted">Private build</span>
+                )}
               </div>
-            </div>
-          </>
-        );
-        return (
-          <Reveal key={project.title} delay={(i % 2) * 0.06}>
-            <article className={cn("folio-case", i % 2 === 1 && "is-night")}>
-              {live ? (
-                <a href={project.href} target="_blank" rel="noreferrer">
-                  {body}
-                </a>
-              ) : (
-                <div className="folio-case-static">{body}</div>
-              )}
             </article>
+          );
+
+          return (
+            <li key={project.title} className="folio-project">
+              <Reveal delay={i * 0.05} y={48} fade={false}>
+                {live ? (
+                  <a
+                    href={project.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="folio-project-link"
+                  >
+                    {body}
+                  </a>
+                ) : (
+                  <div className="folio-project-link is-static">{body}</div>
+                )}
+              </Reveal>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function Expertise() {
+  return (
+    <section className="folio-expertise folio-panel" id="expertise">
+      <SectionHead
+        index="03"
+        title="Technical depth"
+        note="Engineering systems, not logo walls"
+      />
+      <div className="folio-tech-lanes">
+        {DATA.techDepth.map((lane, i) => (
+          <Reveal key={lane.lane} delay={i * 0.05} className="folio-tech-lane">
+            <p className="folio-tech-lane-id">{lane.lane}</p>
+            <h3>{lane.title}</h3>
+            <ul>
+              {lane.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
           </Reveal>
-        );
-      })}
+        ))}
+      </div>
     </section>
   );
 }
 
 function Experience() {
   return (
-    <section className="folio-block" id="experience">
-      <SectionLabel title="Experience" index="03" />
-      <p className="folio-section-note">
-        Roles, in order. The places I have shipped from.
-      </p>
+    <section className="folio-experience folio-panel" id="experience">
+      <SectionHead index="04" title="Experience" />
       {DATA.work.map((job, i) => (
         <Reveal key={job.company} delay={i * 0.05}>
           <article className="folio-role">
@@ -395,62 +494,30 @@ function Experience() {
                 {job.title}. {job.description}
               </p>
             </div>
-            <span className="folio-place">{job.location.split(",")[0]}</span>
           </article>
         </Reveal>
       ))}
-
-      <h2 className="folio-subhead">Education</h2>
-      {DATA.education.map((item) => (
-        <div className="folio-edu" key={`${item.school}-${item.degree}`}>
-          <span>
-            <strong>{item.degree}</strong>
-            <span>{item.school}</span>
-          </span>
-          <em>
-            {item.start} — {item.end}
-          </em>
-        </div>
-      ))}
-    </section>
-  );
-}
-
-function Expertise() {
-  return (
-    <section className="folio-expertise" id="expertise">
-      <SectionLabel title="Engineering expertise" index="04" />
-      <div className="folio-expertise-grid">
-        {DATA.expertise.map((block, i) => (
-          <Reveal key={block.title} delay={i * 0.06} className="folio-expertise-card">
-            <p className="folio-expertise-kicker">{block.title}</p>
-            <h3>{block.summary}</h3>
-            <ul>
-              {block.items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </Reveal>
-        ))}
-      </div>
     </section>
   );
 }
 
 function Notes({ posts }: { posts: FolioPost[] }) {
   return (
-    <section className="folio-block" id="notes">
-      <SectionLabel title="Notes" index={pad(posts.length)} />
+    <section className="folio-notes folio-panel" id="notes">
+      <SectionHead index="05" title="Notes" note="Writing on craft and shipping" />
       {posts.map((post, i) => (
         <Reveal key={post.slug} delay={i * 0.04}>
           <article className="folio-note">
             <time dateTime={post.date}>{post.date}</time>
-            <div>
-              <h3>
-                <a href={`/blog/${post.slug}`}>{post.title}</a>
-              </h3>
+            <motion.a
+              href={`/blog/${post.slug}`}
+              className="folio-note-link"
+              whileHover={{ x: 8 }}
+              transition={{ duration: 0.35, ease }}
+            >
+              <h3>{post.title}</h3>
               {post.summary ? <p>{post.summary}</p> : null}
-            </div>
+            </motion.a>
           </article>
         </Reveal>
       ))}
@@ -462,54 +529,43 @@ function Contact() {
   const social = Object.values(DATA.contact.social).filter((s) => s.navbar);
 
   return (
-    <section className="folio-contact" id="contact">
+    <section className="folio-contact folio-panel" id="contact">
       <Reveal>
-        <div className="folio-contact-inner">
-          <p className="folio-section-label is-invert">
-            <span>Contact</span>
-            <span>05</span>
-          </p>
-          <h2 className="folio-contact-title">
-            Let&apos;s build something that lasts.
-          </h2>
-          <p className="folio-contact-lead">
-            Open to full-time roles, contract work, and ambitious product
-            collaborations.
-          </p>
-          <div className="folio-contact-actions">
-            <Magnetic>
-              <a
-                className="folio-btn folio-btn-invert"
-                href={`mailto:${DATA.contact.email}`}
-              >
-                {DATA.contact.email}
-              </a>
-            </Magnetic>
+        <SectionHead index="06" title="Contact" />
+        <h3 className="folio-contact-mail">
+          <Magnetic>
+            <a href={`mailto:${DATA.contact.email}`}>{DATA.contact.email}</a>
+          </Magnetic>
+        </h3>
+        <p className="folio-contact-copy">
+          Open to full-time roles, contract work, and ambitious product builds.
+        </p>
+        <div className="folio-contact-row">
+          <a
+            className="folio-link-quiet"
+            href={RESUME_FILE.href}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Resume
+          </a>
+          {social.map((link) => (
             <a
-              className="folio-contact-resume"
-              href={RESUME_FILE.href}
+              key={link.name}
+              className="folio-link-quiet"
+              href={link.url}
               target="_blank"
               rel="noreferrer"
             >
-              Download resume
+              {link.name}
             </a>
-          </div>
-          <ul className="folio-contact-social">
-            {social.map((link) => (
-              <li key={link.name}>
-                <a href={link.url} target="_blank" rel="noreferrer">
-                  {link.name}
-                  <ArrowUpRight className="folio-btn-icon" aria-hidden />
-                </a>
-              </li>
-            ))}
-          </ul>
-          <footer className="folio-foot-inline">
-            <small>
-              {DATA.name} · {DATA.location}
-            </small>
-          </footer>
+          ))}
         </div>
+        <footer className="folio-foot">
+          <small>
+            © {new Date().getFullYear()} {DATA.name} · {DATA.location}
+          </small>
+        </footer>
       </Reveal>
     </section>
   );

@@ -1,8 +1,15 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
-import { useEffect, useRef, type ReactNode } from "react";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -161,16 +168,101 @@ export function HeroSignal() {
   );
 }
 
+export function ScrollProgress() {
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const scaleY = useSpring(useTransform(scrollYProgress, [0, 1], [0, 1]), {
+    stiffness: 120,
+    damping: 28,
+    mass: 0.25,
+  });
+
+  if (reduce) return null;
+
+  return (
+    <motion.div
+      className="folio-scroll-progress"
+      aria-hidden
+      style={{ scaleY, transformOrigin: "top center" }}
+    />
+  );
+}
+
+export function useSectionSpy(sectionIds: string[]) {
+  const [active, setActive] = useState(sectionIds[0] ?? "");
+
+  useEffect(() => {
+    const visible = new Map<string, number>();
+
+    const observers = sectionIds
+      .map((id) => {
+        const el = document.getElementById(id);
+        if (!el) return null;
+
+        const observer = new IntersectionObserver(
+          ([entry]) => {
+            if (entry.isIntersecting) {
+              visible.set(id, entry.intersectionRatio);
+            } else {
+              visible.delete(id);
+            }
+
+            let topId = "";
+            let topRatio = 0;
+            visible.forEach((ratio, key) => {
+              if (ratio >= topRatio) {
+                topRatio = ratio;
+                topId = key;
+              }
+            });
+            if (topId) setActive(topId);
+          },
+          { rootMargin: "-42% 0px -46% 0px", threshold: [0, 0.15, 0.4, 0.7] }
+        );
+
+        observer.observe(el);
+        return observer;
+      })
+      .filter(Boolean) as IntersectionObserver[];
+
+    return () => observers.forEach((observer) => observer.disconnect());
+  }, [sectionIds]);
+
+  return active;
+}
+
+export function useHydrated() {
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
+  return hydrated;
+}
+
+export function PageEnter({ children }: { children: ReactNode }) {
+  const reduce = useReducedMotion();
+  const hydrated = useHydrated();
+  if (reduce || !hydrated) return <>{children}</>;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.55, ease }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 export function LoadCurtain({ children }: { children: ReactNode }) {
   const reduce = useReducedMotion();
-  if (reduce) return <>{children}</>;
+  const hydrated = useHydrated();
+  if (reduce || !hydrated) return <>{children}</>;
   return (
-  <motion.div
-    initial={{ opacity: 0 }}
-    animate={{ opacity: 1 }}
-    transition={{ duration: 0.5, ease }}
-  >
-    {children}
-  </motion.div>
+    <motion.div
+      initial={{ opacity: 0.98 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.45, ease }}
+    >
+      {children}
+    </motion.div>
   );
 }

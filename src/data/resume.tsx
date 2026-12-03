@@ -51,6 +51,33 @@ export const DATA = {
     "Full Stack Developer || MERN Stack || Skilled in building responsive web apps using React, Node.js, and MongoDB || Experienced with Tailwind CSS, Firebase, and Vercel",
 
   avatarUrl: "/profile-pic.png",
+  techDepth: [
+    {
+      lane: "01",
+      title: "Languages",
+      items: ["JavaScript", "TypeScript"],
+    },
+    {
+      lane: "02",
+      title: "Application layer",
+      items: ["React", "Node.js", "Express"],
+    },
+    {
+      lane: "03",
+      title: "Data & realtime",
+      items: ["MongoDB", "PostgreSQL", "Redis", "Socket.IO"],
+    },
+    {
+      lane: "04",
+      title: "Cloud",
+      items: ["AWS", "EC2", "S3", "CloudFront"],
+    },
+    {
+      lane: "05",
+      title: "Systems",
+      items: ["Docker", "CI/CD", "System architecture", "Backend engineering"],
+    },
+  ],
   skillGroups: [
     { label: "UI", items: ["React", "Next.js", "Tailwind Css", "TypeScript"] },
     { label: "Runtime", items: ["Node.js", "Python", "Express js"] },

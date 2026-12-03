@@ -47,7 +47,9 @@
   }
 
   body {
-    @apply bg-black text-foreground antialiased;
+    @apply antialiased;
+    background: #050505;
+    color: #f7f7f2;
   }
 
   ::selection {

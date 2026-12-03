@@ -1,4 +1,5 @@
 import { MusicRoot } from "@/components/apple-music/music-root";
+import { NavigationProgress } from "@/components/folio/navigation-progress";
 import { cn } from "@/lib/utils";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
@@ -17,16 +18,19 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body
         className={cn(
-          "min-h-screen bg-[#efe8dc] font-sans text-[#1c1712] antialiased",
+          "min-h-screen bg-[#050505] font-sans text-[#f7f7f2] antialiased",
           GeistSans.variable,
           GeistSans.className,
           GeistMono.variable
         )}
       >
-        <MusicRoot>{children}</MusicRoot>
+        <MusicRoot>
+          <NavigationProgress />
+          {children}
+        </MusicRoot>
       </body>
     </html>
   );
