@@ -1,4 +1,4 @@
-import { MusicApp } from "@/components/apple-music/music-app";
+import { Folio } from "@/components/folio/folio";
 import { getBlogPosts } from "@/data/blog";
 
 async function loadPosts() {
@@ -20,5 +20,5 @@ async function loadPosts() {
 
 export default async function Page() {
   const posts = await loadPosts();
-  return <MusicApp posts={posts} />;
+  return <Folio posts={posts} />;
 }

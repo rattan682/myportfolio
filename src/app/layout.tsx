@@ -8,7 +8,7 @@ import "./globals.css";
 export const metadata = {
   title: "Rattan — Software Engineer",
   description:
-    "Full-stack software engineer building calm, reliable products for the web.",
+    "Creative developer portfolio — full-stack engineer shipping commerce, education, and operations software.",
 };
 
 export default function RootLayout({
@@ -20,7 +20,7 @@ export default function RootLayout({
     <html lang="en" className="dark" suppressHydrationWarning>
       <body
         className={cn(
-          "min-h-screen bg-[#1c1c1e] font-sans text-foreground antialiased",
+          "min-h-screen bg-[#efe8dc] font-sans text-[#1c1712] antialiased",
           GeistSans.variable,
           GeistSans.className,
           GeistMono.variable

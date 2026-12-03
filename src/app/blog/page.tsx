@@ -1,4 +1,4 @@
-import { MusicApp } from "@/components/apple-music/music-app";
+import { Folio } from "@/components/folio/folio";
 import { getBlogPosts } from "@/data/blog";
 
 export const metadata = {
@@ -10,8 +10,8 @@ export default async function BlogPage() {
   const posts = await getBlogPosts();
 
   return (
-    <MusicApp
-      initialView="blog"
+    <Folio
+      startAt="notes"
       posts={posts
         .sort(
           (a, b) =>
@@ -22,8 +22,6 @@ export default async function BlogPage() {
           title: post.metadata.title,
           date: post.metadata.publishedAt,
           summary: post.metadata.summary,
-          html: post.source,
-          image: post.metadata.image,
         }))}
     />
   );
