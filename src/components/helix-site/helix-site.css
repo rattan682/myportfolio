@@ -66,15 +66,6 @@
   z-index: 3;
 }
 
-/* Helix ribbon frames track the red / cream field */
-.hx-site .hrh-root .hrh-slice {
-  background-color: #1a0605;
-}
-
-.hx-site .hrh-card-img--photo .hrh-card-img-el:not(.is-contain) {
-  object-position: center top;
-}
-
 /* Portrait: hard square corners — never round */
 .hx-site .hrh-port,
 .hx-site .hrh-port img {

@@ -16,8 +16,13 @@ export const easeSine = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t);
 /** Scroll windows of the story, 0 to 1 over the pin. */
 export const PHASE = {
   bio: [0, 0.06] as const,
-  split: [0.08, 0.36] as const,
-  helix: [0.02, 0.88] as const,
+  split: [0.08, 0.34] as const,
+  /** Project logo row fades in */
+  showcaseIn: [0.26, 0.42] as const,
+  /** Scroll scrubs focused card across the row */
+  showcase: [0.32, 0.94] as const,
+  /** @deprecated helix removed — kept for demos */
+  helix: [0, 0] as const,
   grid: [0.62, 0.76] as const,
   gridStagger: 0.02,
   gridScroll: [0.88, 1] as const,
@@ -28,8 +33,8 @@ export const PHASE = {
 /** Cards per helix turn, and the turn's rise in card heights. */
 export const HELIX = {
   perTurn: 5,
-  /** More slices = smoother cylindrical bend (less faceted). */
-  slices: 8,
+  /** More slices = smoother cylindrical bend (less vertical faceting). */
+  slices: 24,
   pitch: 1.62,
   tiltZ: -14,
   tiltX: -6,

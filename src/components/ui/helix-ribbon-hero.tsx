@@ -3,25 +3,17 @@
 import * as React from "react";
 import {
   AUTO,
-  HELIX,
   PHASE,
   autoProgress,
   clamp01,
-  gridCard,
-  gridScroll,
   headline,
-  helix,
   seg,
 } from "@/components/ui/helix-ribbon-motion";
-import {
-  helixCardFilter,
-  helixSliceFilter,
-} from "@/components/ui/helix-ribbon-grade";
 import { HELIX_RIBBON_CSS } from "@/components/ui/helix-ribbon-styles";
 
 /**
  * HelixRibbonHero — portfolio hero on a flat colour field. Scrolling pulls
- * the name apart while a ribbon of project screenshots rises on a helix.
+ * the name apart, then scrubs a horizontal row of project logo cards.
  */
 
 export type HelixProject = {
@@ -31,6 +23,8 @@ export type HelixProject = {
   title: string;
   /** How the ribbon slices sample `src`. */
   fit?: "cover" | "contain";
+  /** Gap color between sliced quads (seams). */
+  ribbonBg?: string;
   /** Closing grid image (defaults to `src`). */
   cardSrc?: string;
   cardFit?: "cover" | "contain";
@@ -118,8 +112,6 @@ export default function HelixRibbonHero({
   const rootRef = React.useRef<HTMLElement | null>(null);
   const stageRef = React.useRef<HTMLDivElement | null>(null);
   const viewRef = React.useRef<HTMLDivElement | null>(null);
-  const groupRef = React.useRef<HTMLDivElement | null>(null);
-  const screwRef = React.useRef<HTMLDivElement | null>(null);
   const l1Ref = React.useRef<HTMLDivElement | null>(null);
   const l2Ref = React.useRef<HTMLDivElement | null>(null);
   const portRef = React.useRef<HTMLDivElement | null>(null);
@@ -127,20 +119,7 @@ export default function HelixRibbonHero({
   const footRef = React.useRef<HTMLDivElement | null>(null);
   const gridRef = React.useRef<HTMLDivElement | null>(null);
 
-  const ribbon = [...projects].reverse();
-  const ribbonSrcKey = ribbon.map((r) => r.src).join("\0");
-  const tiles = React.useMemo(() => {
-    const seen = new Set<string>();
-    const out: HelixProject[] = [];
-    for (const p of projects) {
-      const key = p.cardSrc ?? p.src;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      out.push(p);
-      if (out.length >= 6) break;
-    }
-    return out;
-  }, [projects]);
+  const tiles = React.useMemo(() => projects.slice(0, 8), [projects]);
   const [ready, setReady] = React.useState(false);
   const [reduced, setReduced] = React.useState(false);
 
@@ -168,8 +147,6 @@ export default function HelixRibbonHero({
     const root = rootRef.current;
     const stage = stageRef.current;
     const view = viewRef.current;
-    const group = groupRef.current;
-    const screw = screwRef.current;
     const l1 = l1Ref.current;
     const l2 = l2Ref.current;
     const port = portRef.current;
@@ -182,8 +159,6 @@ export default function HelixRibbonHero({
       !root ||
       !stage ||
       !view ||
-      !group ||
-      !screw ||
       !l1 ||
       !l2 ||
       (needsPort && !port) ||
@@ -193,40 +168,24 @@ export default function HelixRibbonHero({
     )
       return;
 
-    const slices = Array.from(screw.children) as HTMLDivElement[];
     const cards = Array.from(grid.children) as HTMLDivElement[];
-    const n = ribbon.length;
-    const S = HELIX.slices;
-    const F = HELIX.faces;
-    const perCard = S * F;
-    const imageMetrics = new Map<string, { w: number; h: number }>();
 
     const L = {
       W: 0,
       H: 0,
-      R: 0,
-      cw: 0,
-      ch: 0,
-      pitch: 0,
-      dTheta: 0,
       persp: 0,
       zHead: 0,
-      l1x: 0,
-      l2x: 0,
-      cols: 3,
-      slot: [] as { x: number; y: number }[],
       tw: 0,
       th: 0,
-      gridH: 0,
-      top: 0,
+      gap: 0,
+      centerY: 0,
       g: 0,
     };
 
     let cur = 0;
     let goal = 0;
-    const shade = new Float32Array(slices.length).fill(-1);
 
-    const draw = (force?: boolean) => {
+    const draw = () => {
       const p = cur;
       const { W, H } = L;
       if (!W) return;
@@ -256,111 +215,44 @@ export default function HelixRibbonHero({
       countEl.style.opacity = String(1 - cT);
       countEl.style.transform = "translateX(" + px(-cT * 30) + ")";
 
-      const hx = helix(p);
-      if (calm || hx.t <= 0 || hx.t >= 1) {
-        group.style.visibility = "hidden";
-      } else {
-        group.style.visibility = "visible";
-        const span = (L.pitch * ((n - 1) * L.dTheta)) / (Math.PI * 2);
-        const reach = H / 2 + span / 2 + L.ch * 1.6;
-        const rise = reach - hx.rise * 2 * reach;
-        const phi = hx.spin;
-        const screwY = -(L.pitch * phi) / (Math.PI * 2);
-        const centre = -(span / 2) + screwY;
-        group.style.transform =
-          "translate3d(" +
-          px(-W * 0.04) +
-          "," +
-          px(rise - centre) +
-          "," +
-          px(-L.R) +
-          ") rotateZ(" +
-          HELIX.tiltZ +
-          "deg) rotateX(" +
-          HELIX.tiltX +
-          "deg)";
-        screw.style.transform =
-          "rotateY(" +
-          ((phi * 180) / Math.PI).toFixed(3) +
-          "deg) translateY(" +
-          px(screwY) +
-          ")";
-        for (let k = 0; k < slices.length; k++) {
-          const back = k % F === 1;
-          const i = Math.floor(k / perCard);
-          const j = Math.floor(k / F) % S;
-          const a = i * L.dTheta + (j + 0.5) * (L.dTheta / S) + phi;
-          const c = back ? -Math.cos(a) : Math.cos(a);
-          if (c < -0.05) continue;
-          const b = 0.66 + 0.34 * Math.max(0, c);
-          if (force || Math.abs(b - shade[k]) > 0.015) {
-            shade[k] = b;
-            slices[k].style.filter = helixSliceFilter(b);
-          }
-        }
-      }
+      const enter = calm
+        ? seg(p, PHASE.calmIn[0], PHASE.calmIn[1])
+        : seg(p, PHASE.showcaseIn[0], PHASE.showcaseIn[1]);
+      const scrub = calm ? 0.45 : seg(p, PHASE.showcase[0], PHASE.showcase[1]);
+      const focus = scrub * Math.max(0, cards.length - 1);
+      const step = L.tw + L.gap;
 
-      const scrollY = gridScroll(p);
-      const avail = H - L.top - L.g;
-      const landY = H * 0.4;
-      const endY =
-        L.gridH <= avail ? L.top + (avail - L.gridH) / 2 : H - L.g - L.gridH;
-      const baseY = landY + (endY - landY) * scrollY;
       for (let i = 0; i < cards.length; i++) {
         const el = cards[i];
-        const slot = L.slot[i];
-        const t = calm
-          ? seg(p, PHASE.calmIn[0], PHASE.calmIn[1])
-          : gridCard(p, i);
-        if (t <= 0) {
+        const dist = i - focus;
+        const ad = Math.abs(dist);
+        const img = el.firstElementChild as HTMLElement;
+        const cap = el.lastElementChild as HTMLElement;
+
+        if (enter <= 0 && scrub <= 0) {
           el.style.opacity = "0";
           continue;
         }
-        const frame = el.firstElementChild as HTMLElement;
-        const cap = el.lastElementChild as HTMLElement;
-        const isMark = frame.classList.contains("hrh-card-img--mark");
-        if (calm) {
-          el.style.opacity = String(t);
-          el.style.transform =
-            "translate(" + px(slot.x) + "," + px(baseY + slot.y) + ")";
-          frame.style.width = px(L.tw);
-          frame.style.height = px(L.th);
-          frame.style.filter = helixCardFilter(0, isMark);
-          cap.style.opacity = "1";
-          continue;
-        }
-        const k = 1 - t;
-        const grow = 1 + 0.4 * k;
-        const w = L.tw * grow;
-        const h = L.th * grow;
-        const row = Math.floor(i / L.cols);
-        const col = i % L.cols;
-        const sx = slot.x - (w - L.tw) / 2;
-        const sy = baseY + slot.y;
-        let fromX = sx;
-        let fromY = sy;
-        if (row > 0) fromY = H + h * 0.1;
-        else if (col === 0) fromX = -w * 1.05;
-        else if (col === L.cols - 1) fromX = W + w * 0.05;
-        else fromY = -h * 1.05;
-        const x = sx + (fromX - sx) * k;
-        const y = sy + (fromY - sy) * k;
-        frame.style.width = px(w);
-        frame.style.height = px(h);
+
+        const scale = 1.1 - Math.min(0.32, ad * 0.15);
+        const w = L.tw * scale;
+        const h = L.th * scale;
+        const x = W / 2 + dist * step - w / 2;
+        const y =
+          L.centerY + ad * (W < 720 ? 16 : 24) - (ad < 0.5 ? 32 : 0);
+
+        const fadeIn = Math.min(1, enter * 1.35);
+        const edgeFade =
+          ad < 2.6 ? 1 : Math.max(0, 1 - (ad - 2.6) * 0.55);
+        el.style.opacity = String(fadeIn * edgeFade);
+        el.style.zIndex = String(120 - Math.round(ad * 12));
+        img.style.width = px(w);
+        img.style.height = px(h);
         el.style.width = px(w);
-        el.style.opacity = String(Math.min(1, t * 3));
-        frame.style.filter = helixCardFilter(k * 7, isMark);
-        el.style.transform =
-          "translate(" +
-          px(x) +
-          "," +
-          px(y) +
-          ") perspective(" +
-          px(L.persp) +
-          ") rotateX(" +
-          (k * 16).toFixed(2) +
-          "deg)";
-        cap.style.opacity = String(seg(t, 0.8, 1));
+        img.style.filter =
+          ad > 0.75 ? "blur(" + ((ad - 0.75) * 3.5).toFixed(2) + "px)" : "none";
+        cap.style.opacity = ad < 0.6 ? "1" : "0.72";
+        el.style.transform = "translate(" + px(x) + "," + px(y) + ")";
       }
     };
 
@@ -375,48 +267,13 @@ export default function HelixRibbonHero({
       L.g = g;
 
       const U = Math.max(Math.min(W, H * 1.6), H * 0.62);
-      L.cw = U * 0.4;
-      L.ch = L.cw / 1.5;
-      L.dTheta = (Math.PI * 2) / HELIX.perTurn;
-      L.R = L.cw / L.dTheta;
-      L.pitch = L.ch * HELIX.pitch;
       L.persp = U * 1.05;
       view.style.perspective = px(L.persp);
-      const sw = 2 * L.R * Math.sin(L.dTheta / S / 2);
-      const dy = (L.pitch * (L.dTheta / S)) / (Math.PI * 2);
-      const skew = (Math.atan2(dy, sw) * 180) / Math.PI;
-      for (let k = 0; k < slices.length; k++) {
-        const back = k % F === 1;
-        const i = Math.floor(k / perCard);
-        const j = Math.floor(k / F) % S;
-        const a = i * L.dTheta + (j + 0.5) * (L.dTheta / S);
-        const y = -(L.pitch * a) / (Math.PI * 2);
-        const el = slices[k];
-        const sliceIndex = back ? S - 1 - j : j;
-        const texW = L.cw;
-        const texStep = L.cw / S;
-        el.style.width = px(sw + 2);
-        el.style.height = px(L.ch);
-        el.style.backgroundSize = px(texW) + " " + px(L.ch);
-        el.style.backgroundPosition = px(1 - sliceIndex * texStep) + " 0px";
-        el.style.transform =
-          "rotateY(" +
-          ((a * 180) / Math.PI).toFixed(3) +
-          "deg) translate3d(" +
-          px(-sw / 2 - 1) +
-          "," +
-          px(y - L.ch / 2 + dy / 2) +
-          "," +
-          px(L.R) +
-          ") skewY(" +
-          (-skew).toFixed(3) +
-          "deg)" +
-          (back
-            ? " translateX(" + px(sw + 2) + ") rotateY(180deg)"
-            : "");
-      }
-
-      L.zHead = -L.R * 0.45;
+      L.zHead = -U * 0.08;
+      L.tw = Math.min(W * (mobile ? 0.42 : 0.3), mobile ? 280 : 360);
+      L.th = L.tw / 1.5;
+      L.gap = mobile ? 12 : 26;
+      L.centerY = H * (mobile ? 0.54 : 0.52);
       const s = L.persp / (L.persp - L.zHead);
       l1.style.fontSize = "100px";
       l2.style.fontSize = "100px";
@@ -470,29 +327,13 @@ export default function HelixRibbonHero({
         countEl.style.top = px(H / 2 + baseline2 - ch);
       }
 
-      const cols = mobile ? 2 : 3;
-      const gx = mobile ? 12 : Math.round(g * 0.9);
-      const gy = mobile ? 22 : Math.round(g * 1.2);
-      const navH = (stage.querySelector(".hrh-nav") as HTMLElement)
-        .offsetHeight;
-      L.cols = cols;
-      L.tw = (W - 2 * g - (cols - 1) * gx) / cols;
-      L.th = L.tw / 1.5;
-      const capRow = 22;
-      const rows = Math.ceil(tiles.length / cols);
-      L.gridH = rows * (L.th + capRow) + (rows - 1) * gy;
-      L.top = navH + (mobile ? 12 : g * 0.6);
-      L.slot = tiles.map((_, i) => ({
-        x: g + (i % cols) * (L.tw + gx),
-        y: Math.floor(i / cols) * (L.th + capRow + gy),
-      }));
       cards.forEach((c) => {
         const img = c.firstElementChild as HTMLElement;
         img.style.width = px(L.tw);
         img.style.height = px(L.th);
         c.style.width = px(L.tw);
       });
-      draw(true);
+      draw();
     };
 
     const target = () => {
@@ -550,34 +391,11 @@ export default function HelixRibbonHero({
     window.addEventListener("keydown", onUser);
     window.addEventListener("scroll", onScroll, { passive: true });
 
-    const preloadRibbonImages = () => {
-      const srcs = [...new Set(ribbon.map((r) => r.src))];
-      srcs.forEach((src) => {
-        if (imageMetrics.has(src)) return;
-        const im = new Image();
-        im.onload = () => {
-          imageMetrics.set(src, {
-            w: im.naturalWidth || 1600,
-            h: im.naturalHeight || 1000,
-          });
-          layout();
-          draw(true);
-        };
-        im.onerror = () => {
-          imageMetrics.set(src, { w: 1600, h: 1000 });
-          layout();
-          draw(true);
-        };
-        im.src = src;
-      });
-    };
-
     const ro = new ResizeObserver(() => layout());
     ro.observe(stage);
     layout();
-    preloadRibbonImages();
     cur = auto ? 0 : target();
-    draw(true);
+    draw();
     root.setAttribute("data-ready", "true");
     raf = requestAnimationFrame(tick);
     return () => {
@@ -595,9 +413,8 @@ export default function HelixRibbonHero({
     autoPlay,
     greeting,
     name,
-    ribbon.length,
-    ribbonSrcKey,
     tiles.length,
+    projects,
     portrait,
   ]);
 
@@ -666,26 +483,6 @@ export default function HelixRibbonHero({
             ) : null}
             <div ref={l2Ref} className="hrh-line" aria-hidden="true">
               {letters(name, 0.3)}
-            </div>
-            <div
-              ref={groupRef}
-              className="hrh-group"
-              aria-hidden="true"
-              style={{ visibility: "hidden" }}
-            >
-              <div ref={screwRef} className="hrh-screw">
-                {ribbon.flatMap((pr, i) =>
-                  Array.from({ length: HELIX.slices * HELIX.faces }, (_, j) => (
-                    <div
-                      key={i + "-" + j}
-                      className="hrh-slice"
-                      style={{
-                        backgroundImage: 'url("' + pr.src + '")',
-                      }}
-                    />
-                  ))
-                )}
-              </div>
             </div>
           </div>
         </div>

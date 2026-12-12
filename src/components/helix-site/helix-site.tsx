@@ -17,47 +17,23 @@ type ResumeProject = {
   ribbonImage?: string;
   ribbonImages?: readonly string[];
   ribbonFit?: "cover" | "contain";
+  ribbonBg?: string;
   imageFit?: "cover" | "contain";
   imageFrame?: "mark" | "photo";
 };
 
-function buildRibbonProjects(): HelixProject[] {
-  const seen = new Set<string>();
-  const out: HelixProject[] = [];
-
-  for (const project of DATA.projects as readonly ResumeProject[]) {
-    const frames =
-      project.ribbonImages ??
-      (project.ribbonImage ? [project.ribbonImage] : [project.image]);
-
-    for (const src of frames) {
-      if (seen.has(src)) continue;
-      if (
-        src.includes("highpoint-plp") ||
-        src.includes("highpoint-ui-right") ||
-        src.endsWith("/image.png") ||
-        src.includes("massaed-panel") ||
-        src.includes("allbros-inner") ||
-        src.includes("allbros-case") ||
-        src.includes("bro-explain") ||
-        src.includes("mainland-catalog") ||
-        src.includes("mainland-ui-mid")
-      ) {
-        continue;
-      }
-      seen.add(src);
-      out.push({
-        src,
-        title: project.title,
-        fit: "cover",
-        cardSrc: project.image,
-        cardFit: project.imageFit ?? "contain",
-        cardFrame: project.imageFrame === "mark" ? "mark" : "photo",
-      });
-    }
-  }
-
-  return out;
+/** One showcase card per shipped product (logo / hero mark on the pin). */
+function buildHeroProjects(): HelixProject[] {
+  return (DATA.projects as readonly ResumeProject[]).map((project) => {
+    const mark = project.imageFrame === "mark";
+    return {
+      src: project.image,
+      title: project.title,
+      cardSrc: project.image,
+      cardFit: project.imageFit ?? "contain",
+      cardFrame: mark ? "mark" : "photo",
+    };
+  });
 }
 
 function pad(n: number) {
@@ -67,7 +43,7 @@ function pad(n: number) {
 const MAIL = `mailto:${DATA.contact.email}`;
 
 export function HelixSite() {
-  const ribbonProjects = buildRibbonProjects();
+  const heroProjects = buildHeroProjects();
 
   return (
     <div className="hx-site">
@@ -79,13 +55,13 @@ export function HelixSite() {
         greeting="Hey, I'm"
         name={DATA.name}
         brand={DATA.name}
-        projects={ribbonProjects}
+        projects={heroProjects}
         count={`( ${DATA.projects.length} projects )`}
         bio={DATA.about.lead}
         scrollHint="Scroll down"
         background="#f2140c"
         foreground="#f7f3ee"
-        screens={16}
+        screens={8}
         autoPlay={false}
         fontHref={null}
         links={[
