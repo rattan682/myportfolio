@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  transpilePackages: ["geist"],
+  transpilePackages: ["geist", "lenis"],
 };
 
 export default nextConfig;

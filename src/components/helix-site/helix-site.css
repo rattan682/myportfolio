@@ -1,0 +1,329 @@
+/* Helix-site — continues the ribbon hero field across the rest of the page */
+
+.hx-site {
+  --hx-bg: #f2140c;
+  --hx-fg: #f7f3ee;
+  --hx-fg-muted: rgba(247, 243, 238, 0.72);
+  --hx-line: rgba(247, 243, 238, 0.18);
+  --hx-g: clamp(16px, 2.2vw, 32px);
+  --hx-display: Anton, Impact, "Arial Narrow", sans-serif;
+  --hx-sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+
+  position: relative;
+  width: 100%;
+  background: transparent;
+  color: var(--hx-fg);
+  font-family: var(--hx-sans);
+  -webkit-font-smoothing: antialiased;
+  isolation: isolate;
+}
+
+.hx-immersive-field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hx-immersive-field .hx-site-bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.hx-immersive-ribbons {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+/* Hero + nav: let the site shader show through */
+.hx-site .hrh-stage,
+.hx-site .hrh-nav {
+  background: transparent !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hx-site {
+    background: var(--hx-bg);
+  }
+
+  .hx-immersive-field .hx-site-bg-canvas {
+    display: none;
+  }
+}
+
+.hx-site .hrh-root,
+.hx-site .hx-section,
+.hx-site .hx-footer {
+  position: relative;
+  z-index: 3;
+}
+
+/* Helix ribbon frames track the red / cream field */
+.hx-site .hrh-root .hrh-slice {
+  background-color: #1a0605;
+}
+
+.hx-site .hrh-card-img--photo .hrh-card-img-el:not(.is-contain) {
+  object-position: center top;
+}
+
+/* Portrait: hard square corners — never round */
+.hx-site .hrh-port,
+.hx-site .hrh-port img {
+  border-radius: 0 !important;
+}
+
+.hx-site a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.hx-site a:hover {
+  opacity: 0.75;
+}
+
+.hx-section {
+  position: relative;
+  min-height: min(88dvh, 920px);
+  padding: clamp(96px, 16vw, 180px) var(--hx-g);
+  border-top: 1px solid var(--hx-line);
+  --hx-scroll: 0;
+  transform: translate3d(0, calc((1 - var(--hx-scroll)) * 18px), 0);
+  transition: border-color 0.2s ease;
+  border-top-color: color-mix(
+    in srgb,
+    var(--hx-fg) calc(18% + var(--hx-scroll) * 22%),
+    transparent
+  );
+}
+
+#contact.hx-section {
+  min-height: min(72dvh, 720px);
+}
+
+.hx-section-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.hx-kicker {
+  margin: 0 0 18px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  overflow: hidden;
+}
+
+.hx-word,
+.hx-char {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.hx-title {
+  margin: 0 0 28px;
+  font-family: var(--hx-display);
+  font-weight: 400;
+  font-size: clamp(42px, 9vw, 96px);
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  perspective: 800px;
+}
+
+.hx-title-line {
+  display: block;
+  overflow: hidden;
+  transform-style: preserve-3d;
+}
+
+.hx-lead {
+  margin: 0 0 24px;
+  max-width: 36em;
+  font-size: clamp(16px, 1.6vw, 22px);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  overflow: hidden;
+}
+
+.hx-site .hrh-bio {
+  overflow: hidden;
+}
+
+.hx-body {
+  margin: 0 0 16px;
+  max-width: 42em;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--hx-fg-muted);
+}
+
+.hx-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+
+.hx-row {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  gap: 16px 24px;
+  align-items: baseline;
+  padding: 30px 0;
+  border-top: 1px solid var(--hx-line);
+}
+
+.hx-row:last-child {
+  border-bottom: 1px solid var(--hx-line);
+}
+
+.hx-idx {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.hx-row-title {
+  margin: 0;
+  font-family: var(--hx-display);
+  font-size: clamp(22px, 3.5vw, 36px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.hx-row-meta {
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--hx-fg-muted);
+  max-width: 48ch;
+}
+
+.hx-row-link {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.hx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-top: 28px;
+  padding: 0;
+  list-style: none;
+}
+
+.hx-chip {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 10px 14px;
+  border: 1px solid var(--hx-line);
+}
+
+.hx-grid-2 {
+  display: grid;
+  gap: 28px 48px;
+}
+
+@media (min-width: 800px) {
+  .hx-grid-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hx-row {
+    grid-template-columns: 88px 1fr auto;
+  }
+}
+
+.hx-contact-block {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 12px;
+}
+
+.hx-contact-link {
+  font-family: var(--hx-display);
+  font-size: clamp(28px, 5vw, 56px);
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+
+.hx-footer {
+  padding: 48px var(--hx-g) 72px;
+  border-top: 1px solid var(--hx-line);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* Blog pages under the same art direction */
+.hx-blog {
+  min-height: 100dvh;
+  background: var(--hx-bg, #f2140c);
+  color: var(--hx-fg, #f7f3ee);
+  font-family: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+}
+
+.hx-blog-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px clamp(16px, 2.2vw, 32px) 96px;
+}
+
+.hx-blog-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 56px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hx-blog-nav a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.hx-blog h1 {
+  font-family: Anton, Impact, "Arial Narrow", sans-serif;
+  font-weight: 400;
+  font-size: clamp(40px, 8vw, 72px);
+  line-height: 0.95;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  margin: 0 0 24px;
+}

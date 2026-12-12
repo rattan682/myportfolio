@@ -50,7 +50,7 @@ export const DATA = {
   description:
     "Full Stack Developer || MERN Stack || Skilled in building responsive web apps using React, Node.js, and MongoDB || Experienced with Tailwind CSS, Firebase, and Vercel",
 
-  avatarUrl: "/profile-pic.png",
+  avatarUrl: "/profile-portrait.jpg",
   techDepth: [
     {
       lane: "01",
@@ -227,8 +227,11 @@ export const DATA = {
           icon: <Icons.globe className="size-3" />,
         },
       ],
-      image: "/highpointfurniture-banner.jpg",
+      image: "/highpointfurniture-logo.png",
+      ribbonImages: ["/projects/helix/highpoint-ui-left.jpg"],
+      ribbonFit: "cover",
       imageFit: "contain",
+      imageFrame: "mark",
       video: "",
     },
     {
@@ -259,8 +262,14 @@ export const DATA = {
           icon: <Icons.globe className="size-3" />,
         },
       ],
-      image: "/allbrosclipping-banner.png",
+      image: "/allbrosclipping-logo.png",
+      ribbonImages: [
+        "/projects/helix/allbros-hero.jpg",
+        "/projects/helix/allbros-faq.jpg",
+      ],
+      ribbonFit: "cover",
       imageFit: "contain",
+      imageFrame: "mark",
       video: "",
     },
     {
@@ -287,7 +296,10 @@ export const DATA = {
       ],
       links: [],
       image: "/massaed-logo.png",
+      ribbonImages: ["/projects/helix/massaed-login.jpg"],
+      ribbonFit: "cover",
       imageFit: "contain",
+      imageFrame: "mark",
       video: "",
     },
     {
@@ -319,6 +331,11 @@ export const DATA = {
         },
       ],
       image: "/bindass-learning-logo.png",
+      ribbonImages: [
+        "/projects/helix/bindass-app.jpg",
+        "/projects/helix/bindass-ui-right.jpg",
+      ],
+      ribbonFit: "cover",
       imageFit: "contain",
       imageFrame: "mark",
       video: "",
@@ -351,43 +368,15 @@ export const DATA = {
         },
       ],
       image: "/Screenshot 2024-12-17 114946.png",
+      ribbonImages: [
+        "/projects/helix/mainland-hero.jpg",
+        "/projects/helix/mainland-why-choose.jpg",
+      ],
+      ribbonFit: "cover",
       imageFit: "contain",
+      imageFrame: "photo",
       video: "",
     },
-   
-    {
-      title: "Prismaple",
-      href: "https://prismaple-official.vercel.app/",
-      dates: "2024 - 2025",
-      active: true,
-      description:
-        "IT services company website offering website development, software solutions, mobile app development, and UI/UX design — built to help businesses thrive in the digital era.",
-      problem:
-        "A services studio needed a credible site that sells capability, not just aesthetics.",
-      built:
-        "Marketing site with service pillars, case-style sections, and clear contact paths.",
-      architecture:
-        "Next.js marketing stack deployed on Vercel with content-friendly section primitives.",
-      impact:
-        "Anchors inbound interest for development and design engagements.",
-      technologies: [
-        "Next.js",
-        "React",
-        "Tailwind CSS",
-        "TypeScript",
-      ],
-      links: [
-        {
-          type: "Website",
-          href: "https://prismaple-official.vercel.app/",
-          icon: <Icons.globe className="size-3" />,
-        },
-      ],
-      image: "/1718211713366.jpg",
-      imageFit: "contain",
-      imageFrame: "mark",
-      video: "",
-    },
-  ]
+  ],
   
 } as const;

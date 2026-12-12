@@ -1,7 +1,9 @@
-import { FolioArticle } from "@/components/folio/folio";
+import { DATA } from "@/data/resume";
 import { getBlogPosts, getPost } from "@/data/blog";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import "@/components/helix-site/helix-site.css";
 
 export async function generateStaticParams() {
   const posts = await getBlogPosts();
@@ -30,10 +32,27 @@ export default async function Blog({
   if (!post) notFound();
 
   return (
-    <FolioArticle
-      title={post.metadata.title}
-      date={post.metadata.publishedAt}
-      html={post.source}
-    />
+    <div className="hx-site hx-blog">
+      <div className="hx-blog-inner">
+        <nav className="hx-blog-nav" aria-label="Article">
+          <Link href="/blog">← Notes</Link>
+          <Link href="/">{DATA.name}</Link>
+        </nav>
+        <p className="hx-kicker">{post.metadata.publishedAt}</p>
+        <h1>{post.metadata.title}</h1>
+        {post.metadata.summary ? (
+          <p className="hx-lead">{post.metadata.summary}</p>
+        ) : null}
+        <article
+          className="hx-body prose prose-invert max-w-none"
+          style={{ color: "rgba(247,243,238,0.85)", marginTop: 40 }}
+          dangerouslySetInnerHTML={{ __html: post.source }}
+        />
+      </div>
+      <footer className="hx-footer">
+        <Link href="/blog">All notes</Link>
+        <Link href="/#contact">Contact</Link>
+      </footer>
+    </div>
   );
 }

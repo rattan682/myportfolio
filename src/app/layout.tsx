@@ -1,15 +1,13 @@
 import { MusicRoot } from "@/components/apple-music/music-root";
 import { NavigationProgress } from "@/components/folio/navigation-progress";
 import { cn } from "@/lib/utils";
-import { GeistMono } from "geist/font/mono";
-import { GeistSans } from "geist/font/sans";
 import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata = {
   title: "Rattan — Software Engineer",
   description:
-    "Creative developer portfolio — full-stack engineer shipping commerce, education, and operations software.",
+    "Full-stack engineer shipping commerce, education, and operations software — interfaces, systems, and motion.",
 };
 
 export default function RootLayout({
@@ -19,14 +17,19 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body
-        className={cn(
-          "min-h-screen bg-[#050505] font-sans text-[#f7f7f2] antialiased",
-          GeistSans.variable,
-          GeistSans.className,
-          GeistMono.variable
-        )}
-      >
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@500;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className={cn("min-h-screen antialiased")}>
         <MusicRoot>
           <NavigationProgress />
           {children}

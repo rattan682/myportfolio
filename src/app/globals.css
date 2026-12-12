@@ -38,8 +38,13 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
-    color-scheme: dark;
+    scroll-behavior: auto;
+    color-scheme: light;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
   }
 
   * {
@@ -48,13 +53,14 @@
 
   body {
     @apply antialiased;
-    background: #050505;
-    color: #f7f7f2;
+    background: #f2140c;
+    color: #f7f3ee;
+    font-family: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
   }
 
   ::selection {
-    background: rgba(255, 214, 140, 0.28);
-    color: #fff8ee;
+    background: rgba(247, 243, 238, 0.92);
+    color: #f2140c;
   }
 
   :focus-visible {

@@ -328,20 +328,6 @@ export function SpatialProvider({ children }: { children: ReactNode }) {
 
     void apply(MOHALI.lat, MOHALI.lon, MOHALI.place);
 
-    if (!navigator.geolocation) return () => {
-      gone = true;
-    };
-
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        void apply(pos.coords.latitude, pos.coords.longitude, "Here");
-      },
-      () => {
-        /* keep Mohali */
-      },
-      { timeout: 2200, maximumAge: 600000, enableHighAccuracy: false }
-    );
-
     return () => {
       gone = true;
     };
