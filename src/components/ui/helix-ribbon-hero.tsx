@@ -307,8 +307,6 @@ export default function HelixRibbonHero({
         left + o2 * f,
         topY + (needsPort ? capH + lg * f : capH + lg * f * 0.35)
       );
-      L.l1x = left;
-      L.l2x = left + o2 * f;
       if (needsPort && port) {
         port.style.width = px((pw * f) / s);
         port.style.height = px(capH / s);
